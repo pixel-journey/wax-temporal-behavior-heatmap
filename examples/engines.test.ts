@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
+  compareHeatmaps,
   demoBotTimestamps,
   demoHumanTimestamps,
   fingerprintTemporal,
+  nightShareOf,
 } from "./engines";
 
 describe("fingerprintTemporal", () => {
@@ -18,5 +20,17 @@ describe("fingerprintTemporal", () => {
     expect(s.totalActions).toBe(90);
     expect(s.occupiedCellRatio).toBe(75 / 168);
     expect(s.flags.map((flag) => flag.id)).toEqual(["neutral"]);
+  });
+
+  it("compareHeatmaps ranks human demo coverage above bot demo", () => {
+    const row = compareHeatmaps(
+      demoHumanTimestamps(90),
+      demoBotTimestamps(90),
+      { timeZone: "UTC" }
+    );
+    expect(row.aMoreCoverage).toBe(true);
+    expect(row.occupiedDelta).toBe(8 / 168);
+    expect(row.nightShareA).toBeCloseTo(nightShareOf(row.a.grid));
+    expect(row.nightShareB).toBeCloseTo(nightShareOf(row.b.grid));
   });
 });
