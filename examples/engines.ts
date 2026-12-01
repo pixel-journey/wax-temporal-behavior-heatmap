@@ -60,6 +60,22 @@ export function buildHeatmapGrid(
   return grid;
 }
 
+/** Share of actions in hours 00–05 of the grid's timezone (already localized). */
+export function nightShareOf(grid: HeatmapGrid): number {
+  const nightHours = [0, 1, 2, 3, 4, 5];
+  let night = 0;
+  let day = 0;
+  for (let d = 0; d < 7; d++) {
+    for (let h = 0; h < 24; h++) {
+      const v = grid[d][h];
+      if (nightHours.includes(h)) night += v;
+      else day += v;
+    }
+  }
+  if (night + day === 0) return 0;
+  return night / (night + day);
+}
+
 export function summarizeGrid(grid: HeatmapGrid): HeatmapSummary {
   let total = 0;
   let maxCell = 0;
@@ -134,18 +150,8 @@ export function buildHeatmapFlags(summary: HeatmapSummary): HeatmapFlag[] {
   }
 
   // Strong night gap in UTC may still be daytime elsewhere — flag as info only
-  const nightHours = [0, 1, 2, 3, 4, 5];
-  let night = 0;
-  let day = 0;
-  for (let d = 0; d < 7; d++) {
-    for (let h = 0; h < 24; h++) {
-      const v = summary.grid[d][h];
-      if (nightHours.includes(h)) night += v;
-      else day += v;
-    }
-  }
-  if (summary.totalActions >= 30 && night + day > 0) {
-    const nightShare = night / (night + day);
+  const nightShare = nightShareOf(summary.grid);
+  if (summary.totalActions >= 30) {
     if (nightShare < 0.08) {
       flags.push({
         id: "quiet-nights",
@@ -185,6 +191,34 @@ export function fingerprintTemporal(
 ): HeatmapSummary {
   const grid = buildHeatmapGrid(timestamps, options);
   return summarizeGrid(grid);
+}
+
+/**
+ * Educational side-by-side of two timestamp series (e.g. human vs bot demos).
+ * Does not claim either series is a real account.
+ */
+export function compareHeatmaps(
+  a: ActionTimestamp[],
+  b: ActionTimestamp[],
+  options: HeatmapBuildOptions = {}
+): {
+  a: HeatmapSummary;
+  b: HeatmapSummary;
+  occupiedDelta: number;
+  aMoreCoverage: boolean;
+  nightShareA: number;
+  nightShareB: number;
+} {
+  const fa = fingerprintTemporal(a, options);
+  const fb = fingerprintTemporal(b, options);
+  return {
+    a: fa,
+    b: fb,
+    occupiedDelta: fa.occupiedCellRatio - fb.occupiedCellRatio,
+    aMoreCoverage: fa.occupiedCellRatio > fb.occupiedCellRatio,
+    nightShareA: nightShareOf(fa.grid),
+    nightShareB: nightShareOf(fb.grid),
+  };
 }
 
 /** Irregular human-like demo: mostly daytime UTC weekdays. */
