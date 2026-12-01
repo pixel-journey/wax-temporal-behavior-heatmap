@@ -15,16 +15,17 @@ The course is [EDUCATION.md](EDUCATION.md) (beginner, intermediate, masterclass)
 | --- | --- |
 | bot demo (90, UTC) | 90 actions, `67/168` cells occupied, flag `neutral` |
 | human demo (90, UTC) | 90 actions, `75/168` cells occupied, flag `neutral` |
+| `compareHeatmaps(human, bot)` | occupiedDelta `8/168`, aMoreCoverage true |
 | flat-coverage flag | occupied > 0.55 and evenness > 0.75 and total ≥ 40. Neither demo meets it. |
-| night hours | 00–05 in the selected timezone |
+| night hours | 00–05 via `nightShareOf` in the selected timezone |
 | small-sample | total < 20 |
 
 ## What is in the repo
 
 | Piece | Role |
 | --- | --- |
-| `examples/engines.ts` | grid, summary, flags, human/bot demos |
-| `examples/engines.test.ts` | bot coverage, human flags |
+| `examples/engines.ts` | grid, summary, flags, demos, **nightShareOf**, **compareHeatmaps** |
+| `examples/engines.test.ts` | coverage + compare |
 | `examples/HeatmapGrid.tsx` | visual grid |
 | `examples/live/` | optional Hyperion helper |
 | Docs | EDUCATION · POLICY · ARCHITECTURE · VERIFICATION-LOG |
@@ -49,7 +50,7 @@ npm run dev
 
 ## Related
 
-- `wax-organic-activity-fingerprinter`
-- `wax-behavioral-anomaly-detector`
+- `wax-organic-activity-fingerprinter` (`compareFingerprints`)
+- `wax-behavioral-anomaly-detector` (`compareAnomalies`)
 
 MIT — Pixel Journey
