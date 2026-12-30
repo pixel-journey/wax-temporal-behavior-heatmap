@@ -7,6 +7,8 @@
 
 **Real code:** `npm test`. **Does not** ban from the grid alone.
 
+`92` occupied cells are not flat coverage. `93` are. A night share of `0.45` is not night-heavy, and `0.08` is not quiet. `29` midnight actions stay `neutral`. [NINETY-TWO.md](NINETY-TWO.md).
+
 The course is [EDUCATION.md](EDUCATION.md) (beginner, intermediate, masterclass).
 
 ## What is true (executed)
@@ -19,6 +21,8 @@ The course is [EDUCATION.md](EDUCATION.md) (beginner, intermediate, masterclass)
 | flat-coverage flag | occupied > 0.55 and evenness > 0.75 and total ≥ 40. Neither demo meets it. |
 | night hours | 00–05 via `nightShareOf` in the selected timezone |
 | small-sample | total < 20 |
+| `92` occupied cells | not `flat-coverage`. `93` is. |
+| night share `0.45` | not `night-heavy`. `19/40` is. `29` midnight actions stay `neutral`. |
 
 ## What is in the repo
 
